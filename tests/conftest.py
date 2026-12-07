@@ -18,3 +18,27 @@ def auth_token(base_url):
     auth_body = auth_response.json()
     token = auth_body["token"]
     return token
+
+
+@pytest.fixture
+def booking_payload():
+    payload = {
+        "firstname": "Jack",
+        "lastname": "Brown",
+        "totalprice": 111,
+        "depositpaid": True,
+        "bookingdates": {
+            "checkin": "2018-01-01",
+            "checkout": "2019-01-01"
+        },
+        "additionalneeds": "Breakfast"
+    }
+    return payload
+
+
+@pytest.fixture
+def creating_booking(base_url, booking_payload):
+    booking_response = requests.post(f"{base_url}/booking", json=booking_payload)
+    assert booking_response.status_code == 200
+    booking_body = booking_response.json()
+    return booking_body["bookingid"]
