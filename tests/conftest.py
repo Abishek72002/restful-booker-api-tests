@@ -37,8 +37,23 @@ def booking_payload():
 
 
 @pytest.fixture
-def creating_booking(base_url, booking_payload):
+def creating_booking(base_url, booking_payload, auth_token):
     booking_response = requests.post(f"{base_url}/booking", json=booking_payload)
     assert booking_response.status_code == 200
     booking_body = booking_response.json()
-    return booking_body["bookingid"]
+    booking_id = booking_body["bookingid"]
+    yield booking_id
+    headers = {"Cookie": f"token={auth_token}"}
+    delete_response = requests.delete(f"{base_url}/booking/{booking_id}", headers=headers)
+    assert delete_response.status_code in (201, 404, 405), delete_response.text
+
+
+# @pytest.fixture
+# def creating_booking(base_url, booking_payload, auth_token):
+#     booking_response = requests.post(f"{base_url}/booking", json=booking_payload)
+#     assert booking_response.status_code == 200
+#     booking_id = booking_response.json()["bookingid"]
+#     yield booking_id
+#     headers = {"Cookie": f"token={auth_token}"}
+#     delete_response = requests.delete(f"{base_url}/booking/{booking_id}", headers=headers)
+#     assert delete_response.status_code in (201, 404, 405), delete_response.text
